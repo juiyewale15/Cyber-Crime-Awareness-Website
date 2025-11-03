@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cyber Crime Awareness</title>
+<style>
+/* Base Styles */
+:root{
+  --bg:#000; --neon:#00ff00; --accent:#00ffff; --card:#111; --muted:#ccc;
+}
+body {
+    margin:0; padding:0;
+    font-family:'Roboto', monospace;
+    background:var(--bg);
+    color:var(--neon);
+    overflow-x:hidden;
+    display:flex; flex-direction:column; align-items:center;
+}
+
+/* Floating Login Button */
+#login-btn {
+  position: fixed;
+  top: 15px;
+  right: 20px;
+  background: var(--neon);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 1001;
+  box-shadow: 0 0 15px var(--neon);
+  transition: all 0.3s ease;
+}
+#login-btn:hover {
+  box-shadow: 0 0 25px var(--accent);
+  transform: scale(1.05);
+}
+
+/* Login/Register Modals */
+.modal { display: none; position: fixed; z-index: 999; left: 0; top: 0; width:100%; height:100%; background: rgba(0,0,0,0.92); justify-content:center; align-items:center; }
+.modal .modal-content { background: var(--card); padding: 25px; border-radius: 15px; box-shadow: 0 0 25px var(--neon); text-align: center; width: 360px; color: #fff; position:relative; }
+.modal .modal-content h2 { margin-top: 0; color: var(--neon); }
+.modal input, .modal button { width: 90%; margin: 8px 0; padding: 10px; border-radius:8px; border:2px solid var(--neon); background:#000; color:var(--neon); outline:none; }
+.modal .close { position:absolute; right:12px; top:10px; font-size:20px; color:var(--neon); cursor:pointer; }
+
+/* Video Background */
+#bg-video {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    object-fit:cover; z-index:-2; opacity:0.08;
+}
+#symbols { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:-1; }
+.symbol { position:absolute; font-size:14px; opacity:0.28; animation: floatSymbols linear infinite; }
+@keyframes floatSymbols { 0%{transform:translateY(0);} 100%{transform:translateY(-110vh);} }
+#header-binary { font-family:monospace; color:var(--neon); font-size:3rem; text-align:center; margin:40px 20px; white-space:pre; letter-spacing:2px; text-shadow:0 0 10px var(--neon); }
+
+/* Navigation */
+nav{ display:flex; flex-wrap:wrap; justify-content:center; margin:20px 0; z-index:1; }
+nav button{ margin:5px; padding:10px 15px; font-weight:bold; border:none; border-radius:5px; background:var(--card); color:var(--neon); box-shadow:0 0 10px var(--neon); cursor:pointer; transition:all 0.3s; }
+nav button:hover{ transform:scale(1.05); box-shadow:0 0 30px var(--neon),0 0 50px var(--accent); }
+
+/* Container */
+.container{ max-width:1000px; margin:20px auto; background:rgba(0,0,0,0.85); padding:25px 20px; border-radius:15px; box-shadow:0 0 30px var(--neon); animation: fadeIn 0.6s ease; }
+h2{ text-align:center; color:var(--neon); margin-bottom:20px; text-shadow:0 0 10px var(--neon); }
+
+/* Grid Cards */
+.horizontal-scroll {
+  display: flex;
+  overflow-x: auto;
+  gap: 20px;
+  padding-bottom: 15px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neon) #000;
+}
+.grid-item {
+  flex: 0 0 250px;
+  background: var(--card);
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 0 10px var(--neon);
+  padding: 15px;
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+.grid-item img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 0 5px var(--neon); }
+.grid-item h3 { color: var(--neon); margin: 10px 0 5px; }
+.grid-item p { color: var(--muted); font-size: 0.9rem; }
+.more { background: var(--neon); color: #000; border: none; padding: 8px 12px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+.more:hover { background: #fff; transform: scale(1.05); }
+
+/* Popup Message */
+#popup{ position:fixed; top:20px; right:20px; background:var(--neon); color:#000; padding:10px 15px; border-radius:5px; box-shadow:0 0 15px var(--neon); display:none; font-weight:bold; z-index:1000; animation: popupAnim 0.5s ease; }
+
+/* Live feed & helpers */
+#live-feed { position:fixed; bottom:0; left:0; width:100%; background: rgba(0,0,0,0.92); color:var(--neon); font-family:monospace; font-size:14px; padding:8px 10px; overflow:hidden; white-space:nowrap; box-shadow:0 0 15px var(--neon) inset; z-index:200; }
+#live-feed .feed-track { display:inline-block; padding-right:50px; }
+.small-muted{ color:var(--muted); font-size:0.9rem; }
+.report-history{ max-height:200px; overflow:auto; background:#000; padding:10px; border-radius:8px; border:1px dashed #222; }
+
+@keyframes fadeIn {from{opacity:0;} to{opacity:1;} } @keyframes modalFade {from{opacity:0; transform:scale(0.9);} to{opacity:1; transform:scale(1);} } @keyframes popupAnim {0%{opacity:0; transform:translateY(-20px);}100%{opacity:1; transform:translateY(0);} }
+@media(max-width:768px){ nav{flex-direction:column;} nav button{width:80%; margin:5px auto;} }
+</style>
+</head>
+<body>
+<!-- Floating Login Button -->
+<button id="login-btn">Login</button>
+
+<video autoplay muted loop id="bg-video">
+    <source src="https://cdn.pixabay.com/vimeo/451734944/Abstract%20Cyber%20Technology%20Background-21031.mp4" type="video/mp4" />
+</video>
+
+<div id="symbols"></div>
+<div id="header-binary"></div>
+<div id="popup"></div>
+
+<nav>
+    <button data-section="importance">Importance</button>
+    <button data-section="types">Types</button>
+    <button data-section="tips">Safety Tips</button>
+    <button data-section="quiz">Quiz</button>
+    <button data-section="rating">Rate Us</button>
+    <button data-section="report">Report</button>
+    <button data-section="history">My Reports</button>
+</nav>
+<div id="content" class="container" style="margin:30px auto;max-width:900px;text-align:center;"></div>
+
+<!-- Login Modal (connected to backend) -->
+<div id="login-modal" class="modal" aria-hidden="true">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <span class="close" id="login-close">&times;</span>
+    <h2 id="login-title">Login</h2>
+    <form id="login-form">
+      <input type="text" id="login-username" placeholder="Username" required autocomplete="username">
+      <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password">
+      <button type="submit" id="login-submit">Login</button>
+    </form>
+    <p style="margin-top:10px; color:var(--muted)">Don't have an account? <button id="open-register" style="background:none;border:none;color:var(--neon);cursor:pointer;text-decoration:underline;">Register</button></p>
+  </div>
+</div>
+
+<!-- Register Modal -->
+<div id="register-modal" class="modal" aria-hidden="true">
+  <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="register-title">
+    <span class="close" id="register-close">&times;</span>
+    <h2 id="register-title">Register</h2>
+    <form id="register-form">
+      <input type="text" id="reg-username" placeholder="Choose a username" required autocomplete="username">
+      <input type="email" id="reg-email" placeholder="Email (optional)" autocomplete="email">
+      <input type="password" id="reg-password" placeholder="Choose a password (min 6 chars)" required autocomplete="new-password">
+      <input type="password" id="reg-password-confirm" placeholder="Confirm password" required>
+      <button type="submit" id="register-submit">Create account</button>
+    </form>
+    <p style="margin-top:10px; color:var(--muted)">Already registered? <button id="open-login" style="background:none;border:none;color:var(--neon);cursor:pointer;text-decoration:underline;">Login</button></p>
+  </div>
+</div>
+
+<main id="content" class="container"></main>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <span class="close" id="modal-close">&times;</span>
+        <div id="modal-text"></div>
+    </div>
+</div>
+
+<div id="live-feed" aria-live="polite"></div>
+
+<script>
+/* ====================== Helpers & Visuals (unchanged) ====================== */
+function showPopup(msg, timeout=3000){
+  const popup=document.getElementById('popup');
+  popup.textContent=msg; popup.style.display='block';
+  setTimeout(()=>{popup.style.display='none';}, timeout);
+}
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+const symbolsContainer=document.getElementById('symbols');
+const chars=['0','1','<','>','#','$','%','&','@','*'];
+for(let i=0;i<50;i++){
+    const span=document.createElement('span');
+    span.className='symbol';
+    span.textContent=chars[Math.floor(Math.random()*chars.length)];
+    span.style.left=Math.random()*100+'%';
+    span.style.top=Math.random()*100+'%';
+    span.style.fontSize=10+Math.random()*22+'px';
+    span.style.animationDuration=10+Math.random()*22+'s';
+    span.style.color=`hsl(${Math.random()*360}, 100%, 50%)`;
+    symbolsContainer.appendChild(span);
+}
+
+const headerText = "CYBER CRIME AWARENESS";
+const headerElement = document.getElementById('header-binary');
+let displayText = Array(headerText.length).fill('0');
+let pos = 0;
+function animateHeader(){ for(let i=0;i<displayText.length;i++){ if(i<=pos) displayText[i]=headerText[i]; else displayText[i] = Math.random()<0.5?'0':'1'; } headerElement.textContent = displayText.join(''); pos++; if(pos>headerText.length) pos=headerText.length; requestAnimationFrame(animateHeader); }
+animateHeader();
+
+const crimes=[
+    {title:'Hacking', img:'https://micropro.com/wp-content/uploads/2022/08/hackers.jpg', desc:'Unauthorized access.', info:'Hacking includes exploiting system vulnerabilities, gaining unauthorized access to networks, and stealing sensitive data.'},
+    {title:'Phishing', img:'https://aag-it.com/wp-content/uploads/2022/10/shutterstock_1766138084-1024x768.jpg', desc:'Deceptive info steal.', info:'Phishing tricks users into giving sensitive info through fake emails or sites.'},
+    {title:'Identity Theft', img:'https://www.mydccu.com/content/dccu/en/learn/resources/blog/five-ways-to-protect-yourself-against-identity-theft/_jcr_content/root/teaser.coreimg.jpeg', desc:'Stealing personal info.', info:'Identity theft is stealing info like SSN, bank accounts, or credit card details for fraud.'},
+    {title:'Malware', img:'https://www.tarlogic.com/wp-content/uploads/2024/02/Tipos-de-malware.webp', desc:'Software damage.', info:'Malware includes viruses, worms, trojans, ransomware designed to harm systems.'},
+    {title:'Spamming', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRI6MDqZkosCllo5f_nM1ZrhEbeqwErxvgOcw&s', desc:'Unsolicited messages.', info:'Spamming sends ads or malicious messages to many people.'},
+    {title:'Cyber Stalking', img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqy6Up_oIOCHavgugkdw4M20ZlTr6Jgf5VWg&s', desc:'Harassment online.', info:'Cyber stalking harasses or threatens someone online repeatedly.'}
+];
+function generateCrimeCards(){
+    return crimes.map((c,i)=>`<div class="grid-item" data-index="${i}"><img src="${c.img}" alt="${escapeHTML(c.title)}"><h3>${escapeHTML(c.title)}</h3><p>${escapeHTML(c.desc)}</p><button class="more">More Info</button></div>`).join('');
+}
+
+/* ====================== Modal & UI functions ====================== */
+const modal=document.getElementById('modal');
+const modalText=document.getElementById('modal-text');
+document.getElementById('modal-close').onclick = closeModal;
+function showModal(html){ modalText.innerHTML = html; modal.style.display = 'flex'; }
+function closeModal(){ modal.style.display = 'none'; }
+window.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+
+/* ====================== Geolocation (unchanged) ====================== */
+let userLocation = { lat:null, lon:null, available:false };
+function requestLocation(silent=false){
+  if(!navigator.geolocation) { if(!silent) showPopup('Geolocation not supported'); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    userLocation.lat = pos.coords.latitude;
+    userLocation.lon = pos.coords.longitude;
+    userLocation.available = true;
+    if(!silent) showPopup('Location captured');
+  }, err=>{
+    userLocation.available = false;
+    if(!silent) showPopup('Location access denied');
+  }, { maximumAge:600000, timeout:8000 });
+}
+requestLocation(true);
+
+/* ====================== Live Feed (unchanged) ====================== */
+const liveFeed = document.getElementById('live-feed');
+const attackTypes = ['RANSOMWARE', 'PHISHING', 'DDOS', 'SQL INJECTION', 'MALWARE', 'IDENTITY THEFT'];
+const countries = ['USA','UK','India','China','Russia','Germany','Canada','Brazil','Australia','Japan'];
+const targets = ['Government Server','Bank Account','E-commerce Website','Corporate Database','Personal Email','Cloud Storage'];
+function randomFeed() {
+    const type = attackTypes[Math.floor(Math.random()*attackTypes.length)];
+    const origin = countries[Math.floor(Math.random()*countries.length)];
+    const target = targets[Math.floor(Math.random()*targets.length)];
+    const time = new Date().toLocaleTimeString();
+    const locText = userLocation.available ? `near ${userLocation.lat.toFixed(2)},${userLocation.lon.toFixed(2)}` : `from ${origin}`;
+    return `[${time}] ${type} attack ${locText} → Target: ${target}`;
+}
+function updateLiveFeed(){
+    const msg = randomFeed();
+    const span = document.createElement('div');
+    span.className = 'feed-track';
+    span.textContent = msg;
+    liveFeed.appendChild(span);
+    if(liveFeed.children.length>12) liveFeed.removeChild(liveFeed.children[0]);
+    liveFeed.scrollLeft = liveFeed.scrollWidth;
+}
+setInterval(updateLiveFeed, 2500);
+
+/* ====================== History API & routing (unchanged) ====================== */
+const content=document.getElementById('content');
+function loadSection(section, push=true){
+  const valid=['importance','types','tips','quiz','rating','report','history'];
+  if(!valid.includes(section)) section='importance';
+  if(push) history.pushState({section}, '', '#'+section);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.section===section));
+  switch(section){
+    case 'importance': importanceSection(); break;
+    case 'types': typesSection(); break;
+    case 'tips': tipsSection(); break;
+    case 'quiz': quizSection(); break;
+    case 'rating': ratingSection(); break;
+    case 'report': reportSection(); break;
+    case 'history': historySection(); break;
+    default: importanceSection();
+  }
+  closeModal();
+}
+window.onpopstate = (e)=>{ const sec = (e.state && e.state.section) || (location.hash?location.hash.slice(1):'importance'); loadSection(sec, false); };
+document.querySelectorAll('nav button').forEach(btn=> btn.addEventListener('click', ()=> loadSection(btn.dataset.section)));
+const initial = location.hash ? location.hash.slice(1) : 'importance';
+loadSection(initial, false);
+
+/* ====================== Sections (unchanged) ====================== */
+function importanceSection(){
+    content.innerHTML = `
+    <h2>Importance of Cyber Crime Awareness</h2>
+    <ul style="list-style-type:none; padding-left:0;">
+        <li><strong>Protects Personal Information:</strong> Awareness helps safeguard your private data.</li>
+        <li><strong>Prevents Financial Loss:</strong> Knowing cyber threats reduces risk of fraud and theft.</li>
+        <li><strong>Enhances Online Safety:</strong> Educated users avoid phishing and malware traps.</li>
+        <li><strong>Supports Law Enforcement:</strong> Awareness encourages reporting crimes and cooperation.</li>
+        <li><strong>Promotes Responsible Use:</strong> Encourages ethical behavior and respect online.</li>
+        <li><strong>Reduces Cybercrime Impact:</strong> Informed people help reduce overall cybercrime damage.</li>
+    </ul>
+
+    <div id="importance-extra" style="margin-top: 20px; text-align: center;">
+      <div id="password-checker" style="max-width:420px; margin: auto; background: var(--card); padding: 15px; border-radius: 12px; box-shadow: 0 0 10px var(--neon);">
+        <label for="password-input" style="color:var(--neon); font-weight: bold; display: block; margin-bottom: 8px;">Check Your Password Strength:</label>
+        <input type="password" id="password-input" placeholder="Enter password..." style="width: 100%; padding: 8px; border-radius: 8px; border: none; font-size: 1rem; box-shadow: inset 0 0 5px var(--neon); background: black; color: var(--neon); outline: none;" />
+        <div id="strength-msg" style="margin-top: 10px; font-weight: bold; color: var(--neon);">Enter a password to check strength.</div>
+      </div>
+
+      <button id="download-checklist" title="Download Cybersecurity Checklist" style="margin-top: 18px; background: var(--neon); color: black; padding: 10px 18px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 0 15px var(--neon); transition: background-color 0.3s ease;">Download Cybersecurity Checklist</button>
+
+    </div>
+    `;
+    setupPasswordChecker();
+    setupDownloadButton();
+}
+
+function setupPasswordChecker(){
+    const input = document.getElementById('password-input');
+    const strengthMsg = document.getElementById('strength-msg');
+    if(!input) return;
+    input.addEventListener('input', () => {
+      const val = input.value;
+      let strength = 0;
+      if (val.length >= 8) strength++;
+      if (/[A-Z]/.test(val)) strength++;
+      if (/[0-9]/.test(val)) strength++;
+      if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+      if (val.length === 0) {
+        strengthMsg.textContent = "Enter a password to check strength.";
+        strengthMsg.style.color = 'var(--neon)';
+      } else if (strength <= 1) {
+        strengthMsg.textContent = "Weak password";
+        strengthMsg.style.color = '#ff3300';
+      } else if (strength === 2 || strength === 3) {
+        strengthMsg.textContent = "Medium strength password";
+        strengthMsg.style.color = '#ffaa00';
+      } else {
+        strengthMsg.textContent = "Strong password";
+        strengthMsg.style.color = 'var(--neon)';
+      }
+    });
+}
+
+function setupDownloadButton(){
+    const btn = document.getElementById('download-checklist');
+    if(!btn) return;
+    btn.onclick = () => {
+      const checklist = `Cybersecurity Checklist:\n- Use strong, unique passwords.\n- Enable two-factor authentication.\n- Update software regularly.\n- Beware of phishing emails.\n- Backup important data.\n- Avoid public Wi-Fi for sensitive transactions.\n- Use antivirus and firewall protection.\n- Report suspicious activity.`;
+
+      const blob = new Blob([checklist], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Cybersecurity_Checklist.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showPopup("Checklist downloaded!");
+    };
+}
+
+function typesSection(){
+    content.innerHTML=`<h2>Types of Cyber Crimes</h2><div class="grid-container">${generateCrimeCards()}</div>`;
+    document.querySelectorAll('.grid-item').forEach(el=> el.addEventListener('click', ()=>{ const i = parseInt(el.dataset.index,10); showModal(`<h2>${escapeHTML(crimes[i].title)}</h2><p>${escapeHTML(crimes[i].info)}</p>`); }));
+}
+
+function tipsSection(){
+    content.innerHTML=`<h2>Safety Tips</h2><ul><li>Use strong passwords and update them regularly.</li><li>Do not click suspicious links or open unknown attachments.</li><li>Keep your software and antivirus updated.</li><li>Enable two-factor authentication on your accounts.</li><li>Backup your important data frequently.</li><li>Be cautious on public Wi-Fi networks.</li></ul>`;
+}
+
+function quizSection(){
+    content.innerHTML=`
+    <h2>Cybersecurity Quiz</h2>
+    <div id="quiz-container">
+      <div class="quiz-question">
+        <p>1. What is phishing?</p>
+        <label><input type="radio" name="q1" value="wrong" /> A type of fishing</label>
+        <label><input type="radio" name="q1" value="correct" /> A cyber attack to steal data</label>
+        <label><input type="radio" name="q1" value="wrong" /> A virus</label>
+      </div>
+      <div class="quiz-question">
+        <p>2. What is two-factor authentication?</p>
+        <label><input type="radio" name="q2" value="correct" /> Two-step verification method</label>
+        <label><input type="radio" name="q2" value="wrong" /> Two passwords</label>
+        <label><input type="radio" name="q2" value="wrong" /> Antivirus software</label>
+      </div>
+      <button id="submitQuiz">Submit Quiz</button>
+      <div id="quiz-result" style="margin-top:15px; font-weight:bold;"></div>
+    </div>`;
+    document.getElementById('submitQuiz').onclick = () => {
+      let score = 0;
+      const answers = ['q1','q2'];
+      let allAnswered = true;
+      answers.forEach(q=>{ const selected = document.querySelector(`input[name=${q}]:checked`); if(!selected) allAnswered = false; if(selected && selected.value === 'correct') score++; });
+      const result = document.getElementById('quiz-result');
+      if(!allAnswered){ result.style.color = '#ff3300'; result.textContent = 'Please answer all questions.'; return; }
+      const history = JSON.parse(localStorage.getItem('quizHistory')||'[]');
+      history.unshift({score, total:answers.length, time:new Date().toISOString()});
+      localStorage.setItem('quizHistory', JSON.stringify(history.slice(0,10)));
+      result.style.color = 'var(--neon)';
+      if(score === answers.length) result.textContent = "Excellent! You scored "+score+"/"+answers.length;
+      else result.textContent = "You scored "+score+"/"+answers.length+". Keep learning!";
+    };
+}
+
+function ratingSection(){
+    content.innerHTML=`
+    <h2>Rate Us</h2>
+    <form id="ratingForm">
+      <div class="rating" style="display:flex; flex-direction:row-reverse; justify-content:center;">
+        <input type="radio" id="star5" name="rating" value="5"/><label for="star5">&#9733;</label>
+        <input type="radio" id="star4" name="rating" value="4"/><label for="star4">&#9733;</label>
+        <input type="radio" id="star3" name="rating" value="3"/><label for="star3">&#9733;</label>
+        <input type="radio" id="star2" name="rating" value="2"/><label for="star2">&#9733;</label>
+        <input type="radio" id="star1" name="rating" value="1"/><label for="star1">&#9733;</label>
+      </div>
+      <br/>
+      <textarea id="feedback" rows="4" placeholder="Leave your feedback..." style="width:100%; border-radius:8px; padding:10px;"></textarea>
+      <br/>
+      <button type="submit" style="margin-top:10px; background:var(--neon); border:none; padding:8px 12px; cursor:pointer; color:#000;">Submit</button>
+    </form>
+    <div id="ratingResult" style="margin-top:15px; font-weight:bold;"></div>`;
+    const style = document.createElement('style');
+    style.innerHTML = ` .rating { direction: rtl; } .rating input { display:none; } .rating label { font-size: 30px; color: #444; cursor:pointer; transition: color 0.3s; } .rating input:checked ~ label, .rating label:hover, .rating label:hover ~ label { color: var(--neon); } `;
+    document.head.appendChild(style);
+    document.getElementById('ratingForm').onsubmit = (e) => {
+      e.preventDefault();
+      const rating = document.querySelector('input[name="rating"]:checked');
+      const feedback = document.getElementById('feedback').value.trim();
+      const result = document.getElementById('ratingResult');
+      if(!rating) { result.style.color = '#ff3300'; result.textContent = "Please select a rating."; return; }
+      const store = JSON.parse(localStorage.getItem('ratings')||'[]');
+      store.unshift({rating:rating.value, feedback:escapeHTML(feedback), time:new Date().toISOString()});
+      localStorage.setItem('ratings', JSON.stringify(store.slice(0,20)));
+      result.style.color = 'var(--neon)';
+      result.textContent = `Thank you for rating us ${rating.value} star(s)! Feedback: ${feedback || 'No feedback given.'}`;
+    };
+}
+
+function reportSection(){
+    content.innerHTML=`
+    <h2>Report a Cyber Crime</h2>
+    <form id="reportForm" style="display:flex; flex-direction:column; gap:12px;">
+      <input type="text" id="name" placeholder="Your Name" required style="padding:10px; border-radius:8px; border:none;"/>
+      <input type="email" id="email" placeholder="Your Email" required style="padding:10px; border-radius:8px; border:none;"/>
+      <textarea id="details" rows="5" placeholder="Describe the incident (min 20 chars)..." required style="padding:10px; border-radius:8px; border:none;"></textarea>
+      <label style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="attachLocation" /> Attach my approximate location
+      </label>
+      <div style="display:flex; gap:10px;">
+        <button type="submit" style="background:var(--neon); border:none; padding:10px; border-radius:8px; cursor:pointer; color:#000; font-weight:bold;">Submit Report</button>
+        <button type="button" id="get-location-btn" style="background:#222; border:none; padding:10px; border-radius:8px; cursor:pointer; color:var(--neon);">Get Location Now</button>
+      </div>
+    </form>
+    <div id="reportResult" style="margin-top:12px; font-weight:bold;"></div>
+    `;
+
+    document.getElementById('get-location-btn').onclick = ()=> requestLocation(false);
+
+    document.getElementById('reportForm').onsubmit = async e => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const details = document.getElementById('details').value.trim();
+      const attach = document.getElementById('attachLocation').checked;
+      const result = document.getElementById('reportResult');
+
+      if(!name || !email || !details){ 
+        result.style.color = '#ff3300'; 
+        result.textContent = 'Please fill all fields.'; 
+        return; 
+      }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ 
+        result.style.color = '#ff3300'; 
+        result.textContent='Invalid email format.'; 
+        return; 
+      }
+      if(details.length < 20){ 
+        result.style.color = '#ff3300'; 
+        result.textContent='Please provide at least 20 characters in details.'; 
+        return; 
+      }
+
+      const report = { 
+        name, 
+        email, 
+        details, 
+        latitude: attach && userLocation.available ? userLocation.lat : null, 
+        longitude: attach && userLocation.available ? userLocation.lon : null 
+      };
+
+      try {
+        const res = await fetch('http://localhost/cyber-awareness/save_report.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(report)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          result.style.color = 'var(--neon)';
+          result.textContent = '✅ ' + data.message;
+          showPopup('Report saved to database!');
+          document.getElementById('reportForm').reset();
+        } else {
+          result.style.color = '#ff3300';
+          result.textContent = data.message || 'Error saving report.';
+        }
+      } catch (err) {
+        console.error(err);
+        result.style.color = '#ff3300';
+        result.textContent = 'Connection failed. Check XAMPP server.';
+      }
+    };
+}
+
+function historySection(){
+    const reports = JSON.parse(localStorage.getItem('reports')||'[]');
+    const quiz = JSON.parse(localStorage.getItem('quizHistory')||'[]');
+    const ratings = JSON.parse(localStorage.getItem('ratings')||'[]');
+    content.innerHTML = `
+      <h2>Your Local Activity History</h2>
+      <h3 style="color:var(--neon);">Recent Reports</h3>
+      <div class="report-history">${reports.length?reports.map(r=>`<div style="padding:8px;border-bottom:1px dotted #222;"><strong>${r.name}</strong> <span class="small-muted">${new Date(r.time).toLocaleString()}</span><div class="small-muted">${r.email}</div><div style="margin-top:6px;">${r.details}</div>${r.location?`<div class="small-muted">Location: ${r.location.lat.toFixed(4)}, ${r.location.lon.toFixed(4)}</div>`:''}</div>`).join(''):'No reports saved locally.'}</div>
+      <h3 style="color:var(--neon); margin-top:16px;">Quiz History</h3>
+      <div class="report-history">${quiz.length?quiz.map(q=>`<div style="padding:6px;border-bottom:1px dotted #222;">Score: ${q.score}/${q.total} <span class="small-muted">${new Date(q.time).toLocaleString()}</span></div>`).join(''):'No quiz attempts.'}</div>
+      <h3 style="color:var(--neon); margin-top:16px;">Ratings</h3>
+      <div class="report-history">${ratings.length?ratings.map(rt=>`<div style="padding:6px;border-bottom:1px dotted #222;">Rating: ${rt.rating} <div class="small-muted">${new Date(rt.time).toLocaleString()}</div><div>${rt.feedback}</div></div>`).join(''):'No ratings yet.'}</div>
+    `;
+}
+
+/* ====================== Backend Connection: register_login.php ====================== */
+/*
+  Assumes file is accessible at:
+  http://localhost/cyber-awareness/register_login.php
+
+  API contract (as implemented in your PHP):
+  - POST JSON { action: "register", username, password }
+  - POST JSON { action: "login", username, password }
+  Response JSON expected:
+  { status: "success"|"error", message: "..." , ... }
+*/
+
+const BACKEND = 'http://localhost/cyber-awareness/register_login.php';
+
+// Helpers for calling backend
+async function callAuthAPI(action, username, password){
+  try {
+    const res = await fetch(BACKEND, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, username, password })
+    });
+    const data = await res.json();
+    return data;
+  } catch (err) {
+    console.error('Auth API error', err);
+    return { status: 'error', message: 'Could not reach backend (is Apache running?)' };
+  }
+}
+
+/* ====================== Login / Register UI wiring ====================== */
+const loginBtn = document.getElementById('login-btn');
+const loginModal = document.getElementById('login-modal');
+const loginClose = document.getElementById('login-close');
+const loginForm = document.getElementById('login-form');
+
+const registerModal = document.getElementById('register-modal');
+const registerClose = document.getElementById('register-close');
+const registerForm = document.getElementById('register-form');
+
+document.getElementById('open-register').onclick = () => { loginModal.style.display='none'; registerModal.style.display='flex'; };
+document.getElementById('open-login').onclick = () => { registerModal.style.display='none'; loginModal.style.display='flex'; };
+
+loginBtn.onclick = () => {
+  const user = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+  if (user) {
+    localStorage.removeItem('loggedInUser');
+    showPopup("Logged out successfully!");
+    updateLoginUI();
+  } else {
+    loginModal.style.display='flex';
+  }
+};
+loginClose.onclick = () => loginModal.style.display='none';
+registerClose.onclick = () => registerModal.style.display='none';
+window.onclick = (e) => { if (e.target === loginModal) loginModal.style.display='none'; if (e.target === registerModal) registerModal.style.display='none'; };
+
+/* update login UI */
+function updateLoginUI(){
+  const user = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+  if(user){
+    loginBtn.textContent = `Logout (${user.username})`;
+    loginBtn.style.background = '#ff3333';
+    loginBtn.style.color = '#fff';
+  } else {
+    loginBtn.textContent = 'Login';
+    loginBtn.style.background = 'var(--neon)';
+    loginBtn.style.color = '#000';
+  }
+}
+updateLoginUI();
+
+/* Login submit */
+loginForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!username || !password) return showPopup('Please enter username and password.');
+
+  showPopup('Logging in...');
+  const data = await callAuthAPI('login', username, password);
+
+  if (data.status === 'success') {
+    localStorage.setItem('loggedInUser', JSON.stringify({ username }));
+    showPopup(`Welcome back, ${username}!`);
+    loginModal.style.display = 'none';
+    updateLoginUI();
+  } else {
+    showPopup(data.message || 'Login failed.');
+  }
+};
+
+/* Register submit */
+registerForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('reg-username').value.trim();
+  const email = document.getElementById('reg-email').value.trim(); // optional - stored nowhere by backend, but kept for UX
+  const password = document.getElementById('reg-password').value;
+  const passwordConfirm = document.getElementById('reg-password-confirm').value;
+
+  if (!username || !password || !passwordConfirm) return showPopup('Please fill all required fields.');
+  if (password.length < 6) return showPopup('Password must be at least 6 characters.');
+  if (password !== passwordConfirm) return showPopup('Passwords do not match.');
+
+  showPopup('Registering...');
+  const data = await callAuthAPI('register', username, password);
+
+  if (data.status === 'success') {
+    showPopup('Registration successful — you can now log in.');
+    registerModal.style.display = 'none';
+    // auto-fill login fields
+    document.getElementById('login-username').value = username;
+    document.getElementById('login-password').value = '';
+    loginModal.style.display = 'flex';
+  } else {
+    showPopup(data.message || 'Registration failed.');
+  }
+};
+
+/* ====================== Other small initialization (left as before) ====================== */
+async function submitReport() {
+  const report = {
+    name: document.getElementById('report-name')?.value,
+    email: document.getElementById('report-email')?.value,
+    details: document.getElementById('report-details')?.value,
+    latitude: window.userLatitude || null,
+    longitude: window.userLongitude || null
+  };
+
+  // If you implement server-side report saving, enable this fetch
+  /*
+  try {
+    const res = await fetch('http://localhost/cyber-awareness/save_report.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(report)
+    });
+    const data = await res.json();
+    alert(data.message);
+  } catch (err) {
+    console.error(err);
+  }
+  */
+}
+</script>
+</body>
+</html>
